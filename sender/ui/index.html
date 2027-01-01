@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><title>Worship Studio Remote Sender</title><style>/*css*/</style></head>
 <body>
 <div class="win">
-  <div class="bar"><span>워십 리모컨 (보내기)</span><button data-theme-btn></button><button aria-label="최소화" data-min>—</button><button class="x" aria-label="닫기" data-close>✕</button></div>
+  <div class="bar"><span>워십 리모컨 (인도자용)</span><button data-theme-btn></button><button aria-label="최소화" data-min>—</button><button class="x" aria-label="닫기" data-close>✕</button></div>
   <div class="view" id="main">
     <div class="card" id="update" hidden><div class="row"><span id="update-text"></span><button class="btn primary" id="install">업데이트</button></div><div class="muted" id="update-note"></div></div>
     <div class="card hero" id="hero"><button class="sw" id="sw" role="switch" aria-checked="false" aria-label="포인터 전송"><i></i></button><h2 id="title"></h2><p id="sub"></p></div>
@@ -46,10 +46,10 @@ function render() {
 
   const help = [];
   if (!s.searching) {
-    if (s.mismatch) help.push('송신 · 수신 프로그램의 버전이 맞지 않습니다. 둘 다 업데이트해 주세요.');
+    if (s.mismatch) help.push('인도자용 · 프롬프트용 프로그램의 버전이 맞지 않습니다. 둘 다 업데이트해 주세요.');
     if (!any) help.push('세 컴퓨터가 같은 공유기에 연결돼 있는지 확인하세요.');
     if (!s.ledFound) help.push('LED 맥: ProPresenter를 켜 주세요.');
-    if (!s.pcFound && !s.mismatch) help.push('프롬프트 PC: "워십 리모컨 (받기)"를 켜 주세요.');
+    if (!s.pcFound && !s.mismatch) help.push('프롬프트 PC: "워십 리모컨 (프롬프트용)"를 켜 주세요.');
     if (noShow) help.push('프롬프트 PC: 파워포인트 슬라이드 쇼를 시작하세요.');
   }
   $('#help').hidden = !help.length;

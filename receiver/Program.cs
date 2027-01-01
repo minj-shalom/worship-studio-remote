@@ -18,7 +18,7 @@ internal static class Program
         using var mutex = new Mutex(true, "WorshipStudioRemoteReceiver", out var first);
         if (!first)
         {
-            MessageBox.Show("이미 실행 중입니다. 작업 표시줄 오른쪽의 아이콘을 확인해 주세요.", "워십 리모컨 (받기)");
+            MessageBox.Show("이미 실행 중입니다. 작업 표시줄 오른쪽의 아이콘을 확인해 주세요.", "워십 리모컨 (프롬프트용)");
             return;
         }
         ApplicationConfiguration.Initialize();

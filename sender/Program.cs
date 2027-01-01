@@ -15,7 +15,7 @@ internal static class Program
         using var mutex = new Mutex(true, "WorshipStudioRemoteSender", out var first);
         if (!first)
         {
-            MessageBox.Show("이미 실행 중입니다.", "워십 리모컨 (보내기)");
+            MessageBox.Show("이미 실행 중입니다.", "워십 리모컨 (인도자용)");
             return;
         }
         ApplicationConfiguration.Initialize();
