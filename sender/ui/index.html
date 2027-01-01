@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>Worship Studio Remote Sender</title><style>/*css*/</style></head>
+<body>
+<div class="win">
+  <div class="bar"><span>워십 리모컨 (보내기)</span><button data-theme-btn></button><button aria-label="최소화" data-min>—</button><button class="x" aria-label="닫기" data-close>✕</button></div>
+  <div class="view" id="main">
+    <div class="card hero" id="hero"><button class="sw" id="sw" role="switch" aria-checked="false" aria-label="포인터 전송"><i></i></button><h2 id="title"></h2><p id="sub"></p></div>
+    <div class="card"><div class="row"><span>LED 맥</span><span id="s-led"></span></div><div class="row"><span>프롬프트 PC</span><span id="s-pc"></span></div></div>
+    <div class="card" id="help" hidden></div>
+    <div class="btns"><button class="btn" data-go="previous">◀ 이전</button><button class="btn" data-go="next">다음 ▶</button></div>
+    <div class="card log" id="log"></div>
+    <div class="btns foot"><button class="btn" id="scan">↻ 다시 찾기</button><button class="btn" id="open">고급 설정</button></div>
+  </div>
+  <form class="view" id="setting" hidden novalidate>
+    <div class="card muted">보통은 설정할 것이 없습니다. 자동으로 찾지 못할 때만 IP를 입력하세요. 비워 두면 자동으로 찾습니다.</div>
+    <div class="card"><label for="ledIp">LED 맥 IP 주소</label><input type="text" id="ledIp" placeholder="자동"><label for="ledPort">ProPresenter 포트 (Network 화면의 값)</label><input type="text" id="ledPort"><label for="pcIp">프롬프트 PC IP 주소</label><input type="text" id="pcIp" placeholder="자동"></div>
+    <div class="bad" id="err"></div>
+    <div class="btns"><button type="button" class="btn" id="cancel">취소</button><button class="btn primary">저장</button></div>
+  </form>
+</div>
+<div class="toast" role="status"></div>
+<script>/*js*/</script>
+<script>
+let s = { settings: {} };
+
+function badge(found, noShow) {
+  if (s.searching) return '<span class="badge">찾는 중…</span>';
+  if (!found) return '<span class="badge bad">찾지 못함</span>';
+  return noShow ? '<span class="badge bad">슬라이드 쇼 꺼짐</span>' : '<span class="badge ok">연결됨</span>';
+}
+
+function render() {
+  const any = s.ledFound || s.pcFound;
+  const noShow = s.pcFound && !s.slideShow;
+  const bad = !s.ledFound || !s.pcFound || noShow;
+  $('#sw').setAttribute('aria-checked', s.on);
+  $('#sw').disabled = s.searching || !any;
+  $('#hero').className = 'card hero' + (s.searching ? ' searching' : bad ? ' warn' : s.on ? ' on' : '');
+  $('#title').textContent = s.searching ? '컴퓨터를 찾는 중…' : !any ? '찾지 못했습니다' : s.on ? (bad ? '켜짐 · 확인 필요' : '켜짐') : '꺼짐';
+  $('#sub').textContent = s.searching ? '잠시만 기다려 주세요' : !any ? '아래 안내를 확인해 주세요' : s.on ? (bad ? '일부 화면이 넘어가지 않을 수 있습니다' : '포인터를 누르면 두 화면이 넘어갑니다') : '설교를 시작할 때 켜 주세요';
+  $('#s-led').innerHTML = badge(s.ledFound, false);
+  $('#s-pc').innerHTML = badge(s.pcFound, noShow);
+
+  const help = [];
+  if (!s.searching) {
+    if (!any) help.push('세 컴퓨터가 같은 공유기에 연결돼 있는지 확인하세요.');
+    if (!s.ledFound) help.push('LED 맥: ProPresenter를 켜 주세요.');
+    if (!s.pcFound) help.push('프롬프트 PC: "워십 리모컨 (받기)"를 켜 주세요.');
+    else if (noShow) help.push('프롬프트 PC: 파워포인트 슬라이드 쇼를 시작하세요.');
+  }
+  $('#help').hidden = !help.length;
+  $('#help').innerHTML = help.join('<br>');
+  document.querySelectorAll('[data-go]').forEach((b) => (b.disabled = s.searching || !any));
+  $('#scan').disabled = s.searching;
+
+  const mark = (name, ok) => `<span class="${ok ? 'ok' : 'bad'}">${name} ${ok ? '✓' : '✕'}</span>`;
+  renderLog(s.logs, '아직 보낸 기록이 없습니다.', (r) => `<b>${arrow(r.direction)}</b> &nbsp;${mark('LED', r.led)} &nbsp;${mark('프롬프트', r.pc)}`);
+}
+
+document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => post('send', { direction: b.dataset.go })));
+$('#sw').onclick = () => post('toggle');
+$('#scan').onclick = () => post('scan');
+
+const fields = ['ledIp', 'ledPort', 'pcIp'];
+const ip = /^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/;
+$('#open').onclick = () => {
+  fields.forEach((f) => { $('#' + f).value = s.settings[f]; $('#' + f).classList.remove('err'); });
+  $('#err').textContent = '';
+  show(true);
+};
+$('#cancel').onclick = () => show(false);
+$('#setting').onsubmit = (e) => {
+  e.preventDefault();
+  const values = {};
+  let ok = true;
+  fields.forEach((f) => {
+    const v = (values[f] = $('#' + f).value.trim());
+    const good = f === 'ledPort' ? /^\d+$/.test(v) && +v > 0 && +v < 65536 : !v || ip.test(v);
+    $('#' + f).classList.toggle('err', !good);
+    if (!good) ok = false;
+  });
+  $('#err').textContent = ok ? '' : '빨간색 칸을 확인해 주세요.';
+  if (!ok) return;
+  post('save', { ledIp: values.ledIp, pcIp: values.pcIp, ledPort: +values.ledPort });
+  show(false);
+};
+listen((data) => { s = data; render(); });
+</script>
+</body>
+</html>

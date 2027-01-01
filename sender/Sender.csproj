@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Worship Studio Remote Sender</AssemblyName>
+  </PropertyGroup>
+  <Import Project="../shared/windows/App.targets" />
+</Project>

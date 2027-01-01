@@ -8,3 +8,34 @@
 | Worship Studio Remote Receiver | 프롬프트 PC | 신호를 받아 PowerPoint 슬라이드 쇼를 넘김 |
 
 LED 맥은 별도 프로그램 없이 ProPresenter의 Network 기능으로 신호를 받습니다.
+
+## 구조
+
+| 폴더 | 내용 |
+|---|---|
+| `core/` | 통신 약속, 자동 찾기, 송신 · 수신 로직 (Windows 없이 테스트 가능) |
+| `sender/` | 송신 프로그램 (포인터 키 감지, 화면) |
+| `receiver/` | 수신 프로그램 (PowerPoint 조작, 트레이, 화면) |
+| `shared/` | 두 프로그램이 함께 쓰는 창 · 설정 · 스타일 |
+| `tests/` | 송신 ↔ 수신 통신 테스트 |
+
+## 빌드
+
+.NET 10 SDK가 필요합니다.
+
+```bash
+./build.sh   # 테스트 후 publish/sender, publish/receiver 에 Windows 실행 파일 생성
+```
+
+실행하는 PC에는 Microsoft Edge WebView2 런타임이 필요합니다 (Windows 11에는 기본 포함).
+
+## 사용
+
+1. 세 컴퓨터를 같은 공유기에 연결합니다.
+2. 프롬프트 PC: Receiver를 실행하고, Windows 방화벽 알림이 뜨면 허용합니다. PowerPoint 슬라이드 쇼를 시작합니다.
+3. LED 맥: ProPresenter의 Network를 켭니다.
+4. 인도자 노트북: Sender를 실행하고, 두 컴퓨터가 "연결됨"이면 스위치를 켭니다.
+
+## 아직 확인하지 않은 것
+
+- ProPresenter 연동: LED 맥 실물에서 확인하지 않았습니다. 사용하는 주소는 `/version`, `/v1/presentation/slide_index`(확인용), `/v1/trigger/next`, `/v1/trigger/previous`(넘기기)이고, 기본 포트 50001은 임시 값입니다.

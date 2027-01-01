@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>Worship Studio Remote Receiver</title><style>/*css*/</style></head>
+<body>
+<div class="win">
+  <div class="bar"><span>워십 리모컨 (받기)</span><button data-theme-btn></button><button aria-label="최소화" data-min>—</button><button class="x" aria-label="닫기" data-close>✕</button></div>
+  <div class="view" id="main">
+    <div class="card hero" id="hero"><div class="icon" aria-hidden="true"></div><h2 id="title"></h2><p id="sub"></p></div>
+    <div class="card"><b>입력할 것이 없습니다</b><div class="muted">보내기 프로그램이 이 PC를 자동으로 찾습니다.</div>
+      <details style="margin-top:8px"><summary class="muted">자동으로 못 찾을 때</summary><div class="row"><span>이 PC의 IP</span><span><span class="value" id="ip"></span> <button class="btn" id="copy">복사</button></span></div></details></div>
+    <div class="card log" id="log"></div>
+    <button class="btn" id="open">⚙ 설정</button>
+  </div>
+  <form class="view" id="setting" hidden novalidate>
+    <div class="card"><label class="row"><span>Windows 시작 시 자동 실행</span><input type="checkbox" id="auto"></label></div>
+    <div class="btns"><button type="button" class="btn" id="cancel">취소</button><button class="btn primary">저장</button></div>
+  </form>
+</div>
+<div class="toast" role="status"></div>
+<script>/*js*/</script>
+<script>
+let s = {};
+function render() {
+  const warn = !s.listening || !s.slideShow;
+  $('#hero').className = 'card hero ' + (warn ? 'warn' : 'on');
+  $('#title').textContent = !s.listening ? '받을 수 없어요' : s.slideShow ? '받는 중이에요' : '넘길 수 없어요';
+  $('#sub').textContent = !s.listening ? '다른 프로그램이 같은 포트를 쓰고 있습니다. PC를 다시 시작해 주세요' : s.slideShow ? '슬라이드 쇼 실행 중 · 그대로 두시면 됩니다' : '파워포인트 슬라이드 쇼를 시작해 주세요';
+  $('#ip').textContent = s.ip || '연결 안 됨';
+  renderLog(s.logs, '아직 받은 신호가 없습니다.', (r) => `<b>${arrow(r.direction)}</b> ${r.ok ? '<span class="ok">성공</span>' : '<span class="bad">실패 (슬라이드 쇼 없음)</span>'}`);
+}
+$('#copy').onclick = () => post('copy');
+$('#open').onclick = () => { $('#auto').checked = s.autoStart; show(true); };
+$('#cancel').onclick = () => show(false);
+$('#setting').onsubmit = (e) => {
+  e.preventDefault();
+  post('save', { autoStart: $('#auto').checked });
+  show(false);
+  toast('저장했습니다');
+};
+listen((data) => { s = data; render(); });
+</script>
+</body>
+</html>

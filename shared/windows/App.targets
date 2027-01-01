@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- 배포 폴더에 라이브러리 설명 XML 을 넣지 않음 -->
+    <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../core/Core.csproj" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.*" />
+    <Compile Include="../shared/windows/*.cs" LinkBase="Shared" />
+    <EmbeddedResource Include="ui/index.html" LogicalName="index.html" />
+    <EmbeddedResource Include="../shared/ui/app.css" LogicalName="app.css" />
+    <EmbeddedResource Include="../shared/ui/app.js" LogicalName="app.js" />
+  </ItemGroup>
+  <!-- WinForms 만 쓰므로 WebView2 의 WPF 어셈블리는 참조하지 않음 -->
+  <Target Name="RemoveWebView2Wpf" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+</Project>
