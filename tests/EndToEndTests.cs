@@ -75,7 +75,7 @@ public class EndToEndTests
         using var sender = new SenderController(Lan(server));
 
         await sender.ScanAsync(new SenderSettings { LedPort = pro.Port });
-        Assert.Equal(new SenderState(false, false, true, true, true), sender.State);
+        Assert.Equal(new SenderState(false, false, true, true, true, false), sender.State);
 
         await sender.PressAsync(Direction.Next);
         Assert.Equal(1, show.Slide);          // 꺼져 있으면 보내지 않음
@@ -105,7 +105,7 @@ public class EndToEndTests
         using var sender = new SenderController(Lan(server));
 
         await sender.ScanAsync(new SenderSettings { LedPort = unused.Port });
-        Assert.Equal(new SenderState(false, false, false, true, false), sender.State);
+        Assert.Equal(new SenderState(false, false, false, true, false, false), sender.State);
 
         await sender.SendAsync(Direction.Next);
         Assert.True(sender.Logs[0] is { Led: false, Pc: false });
@@ -129,6 +129,29 @@ public class EndToEndTests
 
         sender.Toggle();
         Assert.False(sender.State.On);
+    }
+
+    [Theory]
+    [InlineData("\"protocol\":1,", ReceiverStatus.Ready)]
+    [InlineData("\"protocol\":2,", ReceiverStatus.Incompatible)]
+    [InlineData("\"protocol\":10,", ReceiverStatus.Incompatible)]
+    [InlineData("", ReceiverStatus.Incompatible)]
+    public async Task Detects_receivers_with_a_different_protocol(string protocol, ReceiverStatus expected)
+    {
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var serve = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            _ = await client.GetStream().ReadAsync(new byte[4096]);
+            var body = $$"""{"app":"wsremote-receiver",{{protocol}}"slideShow":true}""";
+            await client.GetStream().WriteAsync(Encoding.ASCII.GetBytes($"HTTP/1.1 200 OK\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n{body}"));
+        });
+
+        var status = await new LanClient().CheckReceiverAsync((IPEndPoint)listener.LocalEndpoint, CancellationToken.None);
+        await serve;
+        listener.Stop();
+        Assert.Equal(expected, status);
     }
 
     [Fact]

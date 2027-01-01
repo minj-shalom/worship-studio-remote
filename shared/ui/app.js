@@ -44,9 +44,22 @@ function renderLog(rows, emptyText, html) {
 }
 const arrow = (direction) => (direction === 'next' ? '다음 ▶' : '◀ 이전');
 
+function renderUpdate(u) {
+  $('#version').textContent = `버전 ${u.current}`;
+  $('#update').hidden = !u.available;
+  if (!u.available) return;
+  const busy = u.percent !== null;
+  $('#update-text').textContent = `새 버전 ${u.available}이 있어요`;
+  $('#install').textContent = busy ? `${u.percent}%` : '업데이트';
+  $('#install').disabled = busy || !!u.blocked;
+  $('#update-note').textContent = u.blocked ?? '설치하면 프로그램이 다시 시작됩니다';
+}
+$('#install').onclick = () => post('update');
+
 function listen(render) {
   host.addEventListener('message', ({ data }) => {
     if (data.type === 'toast') return toast(data.text);
+    if (data.type === 'update') return renderUpdate(data);
     picked = data.theme;
     theme();
     render(data);

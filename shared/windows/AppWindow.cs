@@ -16,6 +16,8 @@ internal abstract class AppWindow : Form
     };
 
     private readonly WebView2 web = new() { Dock = DockStyle.Fill };
+    private readonly Updater updater = new();
+    private readonly System.Windows.Forms.Timer updateTimer = new() { Interval = 6 * 60 * 60 * 1000 };
     private bool initialized, ready;
 
     protected AppWindow(string title)
@@ -30,6 +32,10 @@ internal abstract class AppWindow : Form
         _ = Handle;
         var area = Screen.FromHandle(Handle).WorkingArea;
         ClientSize = new Size(380 * DeviceDpi / 96, Math.Min(680 * DeviceDpi / 96, area.Height));
+        updater.Changed += () => OnUi(PushUpdate);
+        updateTimer.Tick += async (_, _) => await updater.CheckAsync();
+        updateTimer.Start();
+        _ = updater.CheckAsync();
     }
 
     protected override CreateParams CreateParams
@@ -82,6 +88,7 @@ internal abstract class AppWindow : Form
             if (command == "ready") { ready = true; Push(); }
             else if (command == "minimize") Minimize();
             else if (command == "close") Close();
+            else if (command == "update") _ = InstallUpdateAsync();
             else OnCommand(command, root);
         };
         web.NavigateToString(Resource("index.html").Replace("/*css*/", Resource("app.css")).Replace("/*js*/", Resource("app.js")));
@@ -100,7 +107,26 @@ internal abstract class AppWindow : Form
     /// <summary>지금 상태 (type = "state")</summary>
     protected abstract object Snapshot();
 
-    protected void Push() => Post(Snapshot());
+    /// <summary>지금 업데이트를 설치하면 안 되는 이유 (설치해도 되면 null)</summary>
+    protected abstract string? UpdateBlocked { get; }
+    /// <summary>업데이트 설치를 위해 끝나기 직전</summary>
+    protected virtual void BeforeRestart() { }
+
+    private async Task InstallUpdateAsync()
+    {
+        if (UpdateBlocked is not null) return;
+        try { await updater.InstallAsync(() => UpdateBlocked is null, BeforeRestart); }
+        catch (Exception error) { Toast("업데이트하지 못했습니다. 인터넷 연결을 확인해 주세요"); System.Diagnostics.Debug.WriteLine(error); }
+    }
+
+    private void PushUpdate() =>
+        Post(new { type = "update", current = updater.Current, available = updater.Available, percent = updater.Percent, blocked = UpdateBlocked });
+
+    protected void Push()
+    {
+        Post(Snapshot());
+        PushUpdate();
+    }
     protected void Toast(string text) => Post(new { type = "toast", text });
 
     private void Post(object message)

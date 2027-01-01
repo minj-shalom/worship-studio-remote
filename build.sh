@@ -1,10 +1,23 @@
 #!/bin/sh
-# Windows 용 실행 파일 만들기 (macOS · Windows 의 sh 에서 실행) → publish/
+# 테스트 → Windows 용 설치 파일 만들기 → releases/sender, releases/receiver
+# macOS · Windows(Git Bash) 에서 실행. 버전은 Directory.Build.props 의 <Version>
 set -e
 cd "$(dirname "$0")"
 DOTNET=$(command -v dotnet || echo "$HOME/.dotnet/dotnet")
+export DOTNET_ROOT="${DOTNET_ROOT:-$(dirname "$DOTNET")}"
+VERSION=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+VPK_VERSION=1.2.161
+[ -e .tools/vpk ] || [ -e .tools/vpk.exe ] || "$DOTNET" tool install vpk --version $VPK_VERSION --tool-path .tools
+# Windows 가 아니면 Windows 용 패키지를 만든다고 알려 줘야 함
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) TARGET="" ;; *) TARGET="[win]" ;; esac
+
 "$DOTNET" test tests/Tests.csproj
+rm -rf publish releases
 for app in sender receiver; do
-  "$DOTNET" publish "$app" -c Release -r win-x64 --self-contained \
-    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o "publish/$app"
+  case $app in sender) Name=Sender ;; receiver) Name=Receiver ;; esac
+  "$DOTNET" publish "$app" -c Release -r win-x64 --self-contained -p:DebugType=none -o "publish/$app"
+  .tools/vpk $TARGET pack \
+    --packId "WorshipStudioRemote$Name" --packTitle "Worship Studio Remote $Name" \
+    --packVersion "$VERSION" --packDir "publish/$app" --mainExe "Worship Studio Remote $Name.exe" \
+    --icon "assets/$app.ico" --channel "$app" --runtime win-x64 --framework webview2 --outputDir "releases/$app"
 done

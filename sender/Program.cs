@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Velopack;
 
 namespace WorshipStudio.Remote;
 
@@ -8,6 +9,9 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        // 설치 · 업데이트 · 삭제 때 실행되는 작업을 가장 먼저 처리
+        VelopackApp.Build().Run();
+
         using var mutex = new Mutex(true, "WorshipStudioRemoteSender", out var first);
         if (!first)
         {
@@ -48,8 +52,10 @@ internal sealed class SenderWindow : AppWindow
     protected override object Snapshot()
     {
         var s = controller.State;
-        return new { type = "state", s.Searching, s.On, s.LedFound, s.PcFound, s.SlideShow, logs = controller.Logs, settings, theme = settings.Theme };
+        return new { type = "state", s.Searching, s.On, s.LedFound, s.PcFound, s.SlideShow, s.Mismatch, logs = controller.Logs, settings, theme = settings.Theme };
     }
+
+    protected override string? UpdateBlocked => controller.State.On ? "스위치를 끄면 설치할 수 있어요" : null;
 
     protected override void OnCommand(string command, JsonElement data)
     {

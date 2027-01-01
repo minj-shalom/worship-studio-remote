@@ -11,7 +11,7 @@ public sealed record SenderSettings
     public string Theme { get; init; } = "";
 }
 
-public sealed record SenderState(bool Searching, bool On, bool LedFound, bool PcFound, bool SlideShow);
+public sealed record SenderState(bool Searching, bool On, bool LedFound, bool PcFound, bool SlideShow, bool Mismatch);
 
 /// <summary>송신 프로그램의 상태: 찾기 → 연결 확인 → 켜기 → 전송</summary>
 public sealed class SenderController(ILanClient lan, TimeProvider? clock = null) : IDisposable
@@ -28,14 +28,14 @@ public sealed class SenderController(ILanClient lan, TimeProvider? clock = null)
     private SenderSettings settings = new();
     private IPEndPoint? led, pc;
     private int ledFails = LostAfter, pcFails = LostAfter;
-    private bool searching = true, on, slideShow;
+    private bool searching = true, on, slideShow, mismatch;
     private DateTimeOffset lastPress;
 
     public event Action? Changed;
 
     public SenderState State
     {
-        get { lock (gate) return new(searching, on, ledFails < LostAfter, pcFails < LostAfter, slideShow); }
+        get { lock (gate) return new(searching, on, ledFails < LostAfter, pcFails < LostAfter, slideShow, mismatch); }
     }
 
     public IReadOnlyList<LogEntry> Logs { get { lock (gate) return [.. logs]; } }
@@ -53,7 +53,7 @@ public sealed class SenderController(ILanClient lan, TimeProvider? clock = null)
             led = pc = null;
             ledFails = pcFails = LostAfter;
             searching = true;
-            on = slideShow = false;
+            on = slideShow = mismatch = false;
         }
         Changed?.Invoke();
         try
@@ -122,13 +122,15 @@ public sealed class SenderController(ILanClient lan, TimeProvider? clock = null)
             if (found is not null)
             {
                 status = await lan.CheckReceiverAsync(found, token);
-                if (status != ReceiverStatus.Unreachable) known = found;
+                if (status is ReceiverStatus.NoSlideShow or ReceiverStatus.Ready) known = found;
             }
         }
         lock (gate)
         {
             if (token.IsCancellationRequested) return;
-            if (status == ReceiverStatus.Unreachable) pcFails = Math.Min(LostAfter, pcFails + 1);
+            mismatch = status == ReceiverStatus.Incompatible;
+            if (mismatch) (pc, pcFails) = (null, LostAfter);
+            else if (status == ReceiverStatus.Unreachable) pcFails = Math.Min(LostAfter, pcFails + 1);
             else (pc, pcFails, slideShow) = (known, 0, status == ReceiverStatus.Ready);
             TurnOffIfAlone();
         }

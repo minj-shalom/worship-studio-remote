@@ -11,6 +11,8 @@
   <ItemGroup>
     <ProjectReference Include="../core/Core.csproj" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.*" />
+    <!-- build.sh 의 vpk 도구와 같은 버전 -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <Compile Include="../shared/windows/*.cs" LinkBase="Shared" />
     <!-- 창 · 트레이에서 크기별 그림을 쓰도록 아이콘 파일도 함께 넣음 -->
     <EmbeddedResource Include="$(ApplicationIcon)" LogicalName="app.ico" />

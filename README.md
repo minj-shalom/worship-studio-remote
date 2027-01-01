@@ -25,10 +25,17 @@ LED 맥은 별도 프로그램 없이 ProPresenter의 Network 기능으로 신�
 .NET 10 SDK가 필요합니다.
 
 ```bash
-./build.sh   # 테스트 후 publish/sender, publish/receiver 에 Windows 실행 파일 생성
+./build.sh   # 테스트 후 releases/sender, releases/receiver 에 Windows 설치 파일 생성
 ```
 
-실행하는 PC에는 Microsoft Edge WebView2 런타임이 필요합니다 (Windows 11에는 기본 포함).
+WebView2 런타임이 없는 PC에는 설치 파일이 함께 설치합니다.
+
+## 버전과 업데이트
+
+- 버전은 `Directory.Build.props`의 `<Version>`입니다.
+- 설치한 앱은 GitHub Releases에서 새 버전을 확인하고, "업데이트" 버튼을 눌렀을 때만 설치합니다.
+- 송신 스위치가 켜져 있거나 슬라이드 쇼가 실행 중이면 설치할 수 없습니다.
+- 통신 방식이 맞지 않게 바뀌면 `core/Protocol.cs`의 `Protocol.Version`을 올립니다.
 
 ## 사용
 

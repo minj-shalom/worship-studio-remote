@@ -5,6 +5,7 @@
 <div class="win">
   <div class="bar"><span>워십 리모컨 (보내기)</span><button data-theme-btn></button><button aria-label="최소화" data-min>—</button><button class="x" aria-label="닫기" data-close>✕</button></div>
   <div class="view" id="main">
+    <div class="card" id="update" hidden><div class="row"><span id="update-text"></span><button class="btn primary" id="install">업데이트</button></div><div class="muted" id="update-note"></div></div>
     <div class="card hero" id="hero"><button class="sw" id="sw" role="switch" aria-checked="false" aria-label="포인터 전송"><i></i></button><h2 id="title"></h2><p id="sub"></p></div>
     <div class="card"><div class="row"><span>LED 맥</span><span id="s-led"></span></div><div class="row"><span>프롬프트 PC</span><span id="s-pc"></span></div></div>
     <div class="card" id="help" hidden></div>
@@ -17,6 +18,7 @@
     <div class="card"><label for="ledIp">LED 맥 IP 주소</label><input type="text" id="ledIp" placeholder="자동"><label for="ledPort">ProPresenter 포트 (Network 화면의 값)</label><input type="text" id="ledPort"><label for="pcIp">프롬프트 PC IP 주소</label><input type="text" id="pcIp" placeholder="자동"></div>
     <div class="bad" id="err"></div>
     <div class="btns"><button type="button" class="btn" id="cancel">취소</button><button class="btn primary">저장</button></div>
+    <div class="muted" id="version" style="text-align:center"></div>
   </form>
 </div>
 <div class="toast" role="status"></div>
@@ -44,10 +46,11 @@ function render() {
 
   const help = [];
   if (!s.searching) {
+    if (s.mismatch) help.push('송신 · 수신 프로그램의 버전이 맞지 않습니다. 둘 다 업데이트해 주세요.');
     if (!any) help.push('세 컴퓨터가 같은 공유기에 연결돼 있는지 확인하세요.');
     if (!s.ledFound) help.push('LED 맥: ProPresenter를 켜 주세요.');
-    if (!s.pcFound) help.push('프롬프트 PC: "워십 리모컨 (받기)"를 켜 주세요.');
-    else if (noShow) help.push('프롬프트 PC: 파워포인트 슬라이드 쇼를 시작하세요.');
+    if (!s.pcFound && !s.mismatch) help.push('프롬프트 PC: "워십 리모컨 (받기)"를 켜 주세요.');
+    if (noShow) help.push('프롬프트 PC: 파워포인트 슬라이드 쇼를 시작하세요.');
   }
   $('#help').hidden = !help.length;
   $('#help').innerHTML = help.join('<br>');

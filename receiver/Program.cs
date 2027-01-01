@@ -1,6 +1,7 @@
 using System.Net.Sockets;
 using System.Text.Json;
 using Microsoft.Win32;
+using Velopack;
 
 namespace WorshipStudio.Remote;
 
@@ -9,6 +10,11 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        // 설치 · 업데이트 · 삭제 때 실행되는 작업을 가장 먼저 처리
+        VelopackApp.Build()
+            .OnBeforeUninstallFastCallback(_ => ReceiverWindow.RemoveAutoStart())
+            .Run();
+
         using var mutex = new Mutex(true, "WorshipStudioRemoteReceiver", out var first);
         if (!first)
         {
@@ -112,11 +118,28 @@ internal sealed class ReceiverWindow : AppWindow
         }
     }
 
+    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "WorshipStudioRemoteReceiver";
+
     private void ApplyAutoStart()
     {
-        using var run = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
-        if (settings.AutoStart) run.SetValue("WorshipStudioRemoteReceiver", $"\"{Application.ExecutablePath}\" --tray");
-        else run.DeleteValue("WorshipStudioRemoteReceiver", false);
+        using var run = Registry.CurrentUser.CreateSubKey(RunKey);
+        if (settings.AutoStart) run.SetValue(RunName, $"\"{Application.ExecutablePath}\" --tray");
+        else run.DeleteValue(RunName, false);
+    }
+
+    public static void RemoveAutoStart()
+    {
+        using var run = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
+        run?.DeleteValue(RunName, false);
+    }
+
+    protected override string? UpdateBlocked => running ? "슬라이드 쇼를 끝내면 설치할 수 있어요" : null;
+
+    protected override void BeforeRestart()
+    {
+        quitting = true;
+        tray.Dispose();
+        server.Dispose();
     }
 
     private void Open()

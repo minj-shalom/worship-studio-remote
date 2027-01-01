@@ -2,10 +2,11 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace WorshipStudio.Remote;
 
-public enum ReceiverStatus { Unreachable, NoSlideShow, Ready }
+public enum ReceiverStatus { Unreachable, Incompatible, NoSlideShow, Ready }
 
 /// <summary>송신 프로그램이 내부망의 두 컴퓨터를 찾고 말을 거는 부분</summary>
 public interface ILanClient
@@ -130,6 +131,7 @@ public sealed class LanClient : ILanClient
     {
         var body = await GetAsync($"http://{receiver}/status", token);
         if (body is null || !body.Contains("wsremote-receiver")) return ReceiverStatus.Unreachable;
+        if (!Regex.IsMatch(body, $"\"protocol\":{Protocol.Version}[,}}]")) return ReceiverStatus.Incompatible;
         return body.Contains("\"slideShow\":true") ? ReceiverStatus.Ready : ReceiverStatus.NoSlideShow;
     }
 

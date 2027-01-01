@@ -96,7 +96,7 @@ public sealed class ReceiverServer(ISlideShow slideShow, int port = Protocol.Rec
             return ("403 Forbidden", "{}");
 
         if (request[0] == "GET" && request[1] == "/status")
-            return ("200 OK", $$"""{"app":"wsremote-receiver","slideShow":{{(Safe(slideShow.IsRunning) ? "true" : "false")}}}""");
+            return ("200 OK", $$"""{"app":"wsremote-receiver","protocol":{{Protocol.Version}},"slideShow":{{(Safe(slideShow.IsRunning) ? "true" : "false")}}}""");
 
         Direction? direction = (request[0], request[1]) switch
         {
