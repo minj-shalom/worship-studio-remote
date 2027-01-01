@@ -23,14 +23,17 @@ internal sealed class PowerPointSlideShow(Control ui) : ISlideShow
         foreach (var process in processes) process.Dispose();
         if (processes.Length == 0) return false;
 
-        object? application = null;
+        // 받아 온 COM 객체를 하나라도 잡고 있으면 파워포인트를 닫아도 프로세스가 남으므로 모두 놓음
+        object? application = null, windows = null, window = null, view = null;
         try
         {
             // 파워포인트는 하나만 실행되므로 실행 중인 것에 연결됨
             application = Activator.CreateInstance(Type.GetTypeFromProgID("PowerPoint.Application", true)!);
-            dynamic powerPoint = application!;
-            if (powerPoint.SlideShowWindows.Count == 0) return false;
-            action(powerPoint.SlideShowWindows[1].View);
+            windows = ((dynamic)application!).SlideShowWindows;
+            if (((dynamic)windows!).Count == 0) return false;
+            window = ((dynamic)windows)[1];
+            view = ((dynamic)window!).View;
+            action(view!);
             return true;
         }
         catch (Exception e) when (e is COMException or InvalidCastException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
@@ -39,7 +42,8 @@ internal sealed class PowerPointSlideShow(Control ui) : ISlideShow
         }
         finally
         {
-            if (application is not null) Marshal.ReleaseComObject(application);
+            foreach (var com in new[] { view, window, windows, application })
+                if (com is not null) Marshal.ReleaseComObject(com);
         }
     }
 }
