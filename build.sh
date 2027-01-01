@@ -16,6 +16,10 @@ rm -rf publish releases
 for app in sender receiver; do
   case $app in sender) Name=Sender ;; receiver) Name=Receiver ;; esac
   "$DOTNET" publish "$app" -c Release -r win-x64 --self-contained -p:DebugType=none -o "publish/$app"
+  # 이전 릴리스가 있으면 받아 둠 (첫 릴리스에는 없어도 됨)
+  if [ -n "$PREVIOUS_FROM" ]; then
+    .tools/vpk download github --repoUrl "$PREVIOUS_FROM" --channel "$app" --outputDir "releases/$app" || true
+  fi
   .tools/vpk $TARGET pack \
     --packId "WorshipStudioRemote$Name" --packTitle "Worship Studio Remote $Name" \
     --packVersion "$VERSION" --packDir "publish/$app" --mainExe "Worship Studio Remote $Name.exe" \

@@ -30,6 +30,15 @@ LED 맥은 별도 프로그램 없이 ProPresenter의 Network 기능으로 신�
 
 WebView2 런타임이 없는 PC에는 설치 파일이 함께 설치합니다.
 
+## 배포
+
+| 할 일 | 결과 |
+|---|---|
+| `develop` 푸시 | GitHub Actions가 테스트하고 설치 파일을 만듦 (실행 화면의 Artifacts에서 내려받기) |
+| `master`의 커밋에 `v0.1.0` 같은 태그 푸시 | 위 과정 후 GitHub Releases에 공개 |
+
+태그는 `Directory.Build.props`의 `<Version>`과 같아야 합니다. 새 버전을 낼 때는 버전을 올리고 `master`에 반영한 뒤 태그를 푸시합니다.
+
 ## 버전과 업데이트
 
 - 버전은 `Directory.Build.props`의 `<Version>`입니다.
