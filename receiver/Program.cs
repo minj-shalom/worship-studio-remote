@@ -65,7 +65,7 @@ internal sealed class ReceiverWindow : AppWindow
         var menu = new ContextMenuStrip();
         menu.Items.Add("창 열기", null, (_, _) => Open());
         menu.Items.Add("종료", null, (_, _) => Quit());
-        tray.Icon = Icon;
+        tray.Icon = new Icon(Icon!, SystemInformation.SmallIconSize);
         tray.ContextMenuStrip = menu;
         tray.DoubleClick += (_, _) => Open();
         tray.Visible = true;

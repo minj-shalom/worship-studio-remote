@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>Worship Studio Remote Receiver</AssemblyName>
+    <ApplicationIcon>../assets/receiver.ico</ApplicationIcon>
   </PropertyGroup>
   <Import Project="../shared/windows/App.targets" />
 </Project>

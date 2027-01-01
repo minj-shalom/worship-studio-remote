@@ -17,6 +17,7 @@ LED 맥은 별도 프로그램 없이 ProPresenter의 Network 기능으로 신�
 | `sender/` | 송신 프로그램 (포인터 키 감지, 화면) |
 | `receiver/` | 수신 프로그램 (PowerPoint 조작, 트레이, 화면) |
 | `shared/` | 두 프로그램이 함께 쓰는 창 · 설정 · 스타일 |
+| `assets/` | 앱 아이콘 (`.svg` 원본 · `.ico`), 랜딩 파비콘 |
 | `tests/` | 송신 ↔ 수신 통신 테스트 |
 
 ## 빌드

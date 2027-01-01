@@ -23,7 +23,8 @@ internal abstract class AppWindow : Form
         Text = title;
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
-        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        using (var icon = Assembly.GetExecutingAssembly().GetManifestResourceStream("app.ico")!)
+            Icon = new Icon(icon);
         Controls.Add(web);
         // 창을 띄우지 않고 시작해도 다른 스레드에서 Invoke 할 수 있도록 핸들을 만들어 둠
         _ = Handle;
