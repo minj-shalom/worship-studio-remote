@@ -24,7 +24,6 @@ internal abstract class AppWindow : Form
     {
         Text = title;
         FormBorderStyle = FormBorderStyle.None;
-        StartPosition = FormStartPosition.CenterScreen;
         using (var icon = Assembly.GetExecutingAssembly().GetManifestResourceStream("app.ico")!)
             Icon = new Icon(icon);
         Controls.Add(web);
@@ -32,6 +31,8 @@ internal abstract class AppWindow : Form
         _ = Handle;
         var area = Screen.FromHandle(Handle).WorkingArea;
         ClientSize = new Size(380 * DeviceDpi / 96, Math.Min(680 * DeviceDpi / 96, area.Height));
+        // 핸들을 만든 뒤라 StartPosition 은 기본 크기 기준으로 적용됨 - 크기를 정한 다음 직접 가운데에 둠
+        CenterToScreen();
         updater.Changed += () => OnUi(PushUpdate);
         updateTimer.Tick += async (_, _) => await updater.CheckAsync();
         updateTimer.Start();
